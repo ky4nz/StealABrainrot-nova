@@ -1,59 +1,64 @@
 
 --[[
-    STEAL A BRAINROT NOVA
-    Version: 2.0.0
-    UI Framework
-    For Roblox Studio LocalScript
+    STEAL A BRAINROT NOVA v3.0 FULL
+    Delta Executor - Loadstring Edition
+    GUI: Dashboard / Sammy / Brainrots / Server Finder / Settings
 ]]
+
+repeat task.wait() until game:IsLoaded()
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local TextChatService = game:GetService("TextChatService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
-local old = PlayerGui:FindFirstChild("NovaHub")
-if old then old:Destroy() end
+-- Remove old Nova GUI
+pcall(function()
+    PlayerGui:FindFirstChild("NovaHub"):Destroy()
+end)
 
 local Theme = {
-    Background = Color3.fromRGB(12, 10, 23),
-    Panel = Color3.fromRGB(23, 19, 42),
-    Card = Color3.fromRGB(31, 25, 54),
-    Purple = Color3.fromRGB(157, 83, 255),
+    Background = Color3.fromRGB(13, 12, 24),
+    Panel = Color3.fromRGB(23, 21, 39),
+    Panel2 = Color3.fromRGB(31, 29, 50),
+    Purple = Color3.fromRGB(145, 75, 255),
     Cyan = Color3.fromRGB(0, 220, 255),
-    White = Color3.fromRGB(245, 242, 255),
-    Muted = Color3.fromRGB(153, 145, 177),
-    Green = Color3.fromRGB(65, 225, 150)
+    White = Color3.fromRGB(240, 240, 255),
+    Gray = Color3.fromRGB(150, 145, 175),
+    Green = Color3.fromRGB(60, 230, 145),
+    Red = Color3.fromRGB(255, 75, 100)
 }
 
 local GUI = Instance.new("ScreenGui")
 GUI.Name = "NovaHub"
 GUI.ResetOnSpawn = false
-GUI.DisplayOrder = 100
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 GUI.Parent = PlayerGui
 
 local function Create(class, props, parent)
     local obj = Instance.new(class)
-    for key, value in pairs(props) do
-        obj[key] = value
+    for k, v in pairs(props) do
+        obj[k] = v
     end
     obj.Parent = parent
     return obj
 end
 
-local function Corner(parent, radius)
+local function Corner(obj, radius)
     Create("UICorner", {
-        CornerRadius = UDim.new(0, radius or 10)
-    }, parent)
+        CornerRadius = UDim.new(0, radius or 8)
+    }, obj)
 end
 
-local function Stroke(parent, color, transparency)
+local function Stroke(obj, color, thickness)
     Create("UIStroke", {
         Color = color or Theme.Purple,
-        Thickness = 1,
-        Transparency = transparency or 0.4
-    }, parent)
+        Thickness = thickness or 1,
+        Transparency = 0.25
+    }, obj)
 end
 
 local Main = Create("Frame", {
@@ -63,11 +68,10 @@ local Main = Create("Frame", {
     BackgroundColor3 = Theme.Background,
     BorderSizePixel = 0
 }, GUI)
+Corner(Main, 12)
+Stroke(Main, Theme.Purple, 1.5)
 
-Corner(Main, 16)
-Stroke(Main, Theme.Purple, 0.2)
-
--- DRAG WINDOW
+-- Drag support
 local dragging = false
 local dragStart, startPos
 
@@ -76,12 +80,6 @@ Main.InputBegan:Connect(function(input)
         dragging = true
         dragStart = input.Position
         startPos = Main.Position
-    end
-end)
-
-Main.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
     end
 end)
 
@@ -97,96 +95,96 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- HEADER
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Header
 local Header = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 65),
+    Size = UDim2.new(1, 0, 0, 58),
     BackgroundColor3 = Theme.Panel,
     BorderSizePixel = 0
 }, Main)
-
-Corner(Header, 16)
+Corner(Header, 12)
 
 Create("TextLabel", {
-    Position = UDim2.fromOffset(20, 8),
-    Size = UDim2.fromOffset(340, 28),
+    Size = UDim2.new(0, 300, 1, 0),
+    Position = UDim2.fromOffset(18, 0),
     BackgroundTransparency = 1,
-    Text = "NOVA",
-    Font = Enum.Font.GothamBlack,
-    TextSize = 25,
+    Text = "NOVA  < v3.0 >",
     TextColor3 = Theme.Cyan,
+    Font = Enum.Font.GothamBold,
+    TextSize = 21,
     TextXAlignment = Enum.TextXAlignment.Left
 }, Header)
 
 Create("TextLabel", {
-    Position = UDim2.fromOffset(21, 36),
-    Size = UDim2.fromOffset(300, 18),
+    Size = UDim2.new(0, 250, 1, 0),
+    Position = UDim2.new(1, -285, 0, 0),
     BackgroundTransparency = 1,
-    Text = "STEAL A BRAINROT  |  AI HUB v2.0",
+    Text = "STEAL A BRAINROT",
+    TextColor3 = Theme.Gray,
     Font = Enum.Font.Gotham,
-    TextSize = 10,
-    TextColor3 = Theme.Muted,
-    TextXAlignment = Enum.TextXAlignment.Left
+    TextSize = 12,
+    TextXAlignment = Enum.TextXAlignment.Right
 }, Header)
 
 local Close = Create("TextButton", {
-    Position = UDim2.new(1, -48, 0, 13),
     Size = UDim2.fromOffset(32, 32),
-    BackgroundColor3 = Color3.fromRGB(170, 50, 90),
+    Position = UDim2.new(1, -43, 0, 13),
+    BackgroundColor3 = Theme.Red,
     Text = "X",
     TextColor3 = Theme.White,
     Font = Enum.Font.GothamBold,
-    TextSize = 15,
-    BorderSizePixel = 0
+    TextSize = 14
 }, Header)
-
 Corner(Close, 8)
 
 Close.MouseButton1Click:Connect(function()
     GUI:Destroy()
 end)
 
--- SIDEBAR
+-- Sidebar
 local Sidebar = Create("Frame", {
-    Position = UDim2.fromOffset(12, 78),
-    Size = UDim2.fromOffset(165, 400),
+    Size = UDim2.new(0, 175, 1, -70),
+    Position = UDim2.fromOffset(10, 65),
     BackgroundColor3 = Theme.Panel,
     BorderSizePixel = 0
 }, Main)
+Corner(Sidebar, 10)
 
-Corner(Sidebar, 12)
-
-Create("TextLabel", {
-    Position = UDim2.fromOffset(14, 12),
-    Size = UDim2.new(1, -25, 0, 22),
-    BackgroundTransparency = 1,
-    Text = "MAIN MENU",
-    TextColor3 = Theme.Muted,
-    Font = Enum.Font.GothamBold,
-    TextSize = 10,
-    TextXAlignment = Enum.TextXAlignment.Left
-}, Sidebar)
-
--- CONTENT
-local Content = Create("Frame", {
-    Position = UDim2.fromOffset(190, 78),
-    Size = UDim2.fromOffset(558, 400),
+local PageArea = Create("Frame", {
+    Size = UDim2.new(1, -200, 1, -75),
+    Position = UDim2.fromOffset(190, 65),
     BackgroundTransparency = 1
 }, Main)
 
 local Pages = {}
-local Buttons = {}
+local TabButtons = {}
 
 local function NewPage(name)
     local page = Create("ScrollingFrame", {
         Name = name,
         Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
+        BackgroundColor3 = Theme.Panel,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
+        ScrollBarThickness = 4,
         ScrollBarImageColor3 = Theme.Purple,
         CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false
-    }, Content)
+    }, PageArea)
+
+    Corner(page, 10)
+
+    Create("UIPadding", {
+        PaddingTop = UDim.new(0, 15),
+        PaddingLeft = UDim.new(0, 15),
+        PaddingRight = UDim.new(0, 15),
+        PaddingBottom = UDim.new(0, 15)
+    }, page)
 
     Create("UIListLayout", {
         Padding = UDim.new(0, 10),
@@ -197,34 +195,46 @@ local function NewPage(name)
     return page
 end
 
-local function AddText(parent, title, subtitle)
+local function Label(parent, text, size, color)
+    return Create("TextLabel", {
+        Size = UDim2.new(1, 0, 0, size or 32),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = color or Theme.White,
+        Font = Enum.Font.GothamBold,
+        TextSize = 16,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextWrapped = true
+    }, parent)
+end
+
+local function Card(parent, title, description)
     local card = Create("Frame", {
-        Size = UDim2.new(1, -8, 0, 72),
-        BackgroundColor3 = Theme.Card,
+        Size = UDim2.new(1, -5, 0, 80),
+        BackgroundColor3 = Theme.Panel2,
         BorderSizePixel = 0
     }, parent)
-
-    Corner(card, 10)
+    Corner(card, 8)
 
     Create("TextLabel", {
-        Position = UDim2.fromOffset(13, 9),
-        Size = UDim2.new(1, -25, 0, 23),
+        Size = UDim2.new(1, -20, 0, 30),
+        Position = UDim2.fromOffset(12, 8),
         BackgroundTransparency = 1,
         Text = title,
+        TextColor3 = Theme.Cyan,
         Font = Enum.Font.GothamBold,
-        TextSize = 14,
-        TextColor3 = Theme.White,
+        TextSize = 15,
         TextXAlignment = Enum.TextXAlignment.Left
     }, card)
 
     Create("TextLabel", {
-        Position = UDim2.fromOffset(13, 34),
-        Size = UDim2.new(1, -25, 0, 27),
+        Size = UDim2.new(1, -20, 0, 35),
+        Position = UDim2.fromOffset(12, 38),
         BackgroundTransparency = 1,
-        Text = subtitle,
+        Text = description,
+        TextColor3 = Theme.Gray,
         Font = Enum.Font.Gotham,
-        TextSize = 11,
-        TextColor3 = Theme.Muted,
+        TextSize = 12,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left
     }, card)
@@ -232,179 +242,221 @@ local function AddText(parent, title, subtitle)
     return card
 end
 
-local function AddToggle(parent, title, description)
-    local card = AddText(parent, title, description)
-
-    local enabled = false
-
-    local toggle = Create("TextButton", {
-        Position = UDim2.new(1, -83, 0.5, -13),
-        Size = UDim2.fromOffset(68, 26),
-        BackgroundColor3 = Theme.Panel,
-        Text = "OFF",
-        TextColor3 = Theme.White,
-        Font = Enum.Font.GothamBold,
-        TextSize = 11,
+local function MakeToggle(parent, title, callback)
+    local row = Create("Frame", {
+        Size = UDim2.new(1, -5, 0, 60),
+        BackgroundColor3 = Theme.Panel2,
         BorderSizePixel = 0
-    }, card)
+    }, parent)
+    Corner(row, 8)
 
-    Corner(toggle, 8)
-
-    toggle.MouseButton1Click:Connect(function()
-        enabled = not enabled
-        toggle.Text = enabled and "ON" or "OFF"
-        toggle.BackgroundColor3 = enabled and Theme.Purple or Theme.Panel
-    end)
-
-    return toggle
-end
-
-local function AddButton(parent, title, callback)
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, -8, 0, 42),
-        BackgroundColor3 = Theme.Purple,
+    Create("TextLabel", {
+        Size = UDim2.new(1, -120, 1, 0),
+        Position = UDim2.fromOffset(12, 0),
+        BackgroundTransparency = 1,
         Text = title,
         TextColor3 = Theme.White,
         Font = Enum.Font.GothamBold,
-        TextSize = 12,
-        BorderSizePixel = 0
-    }, parent)
+        TextSize = 14,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, row)
 
-    Corner(button, 9)
+    local enabled = false
 
-    button.MouseButton1Click:Connect(callback)
-    return button
-end
-
-local function AddTab(name, label)
     local button = Create("TextButton", {
-        Position = UDim2.fromOffset(9, 43 + (#Buttons * 43)),
-        Size = UDim2.fromOffset(147, 36),
-        BackgroundColor3 = Theme.Panel,
-        Text = label,
-        TextColor3 = Theme.Muted,
+        Size = UDim2.fromOffset(90, 34),
+        Position = UDim2.new(1, -102, 0.5, -17),
+        BackgroundColor3 = Theme.Red,
+        Text = "OFF",
+        TextColor3 = Theme.White,
         Font = Enum.Font.GothamBold,
-        TextSize = 11,
-        BorderSizePixel = 0
-    }, Sidebar)
-
+        TextSize = 13
+    }, row)
     Corner(button, 8)
 
-    Buttons[name] = button
-
     button.MouseButton1Click:Connect(function()
-        for pageName, page in pairs(Pages) do
-            page.Visible = pageName == name
-            Buttons[pageName].BackgroundColor3 =
-                pageName == name and Theme.Purple or Theme.Panel
-            Buttons[pageName].TextColor3 =
-                pageName == name and Theme.White or Theme.Muted
+        enabled = not enabled
+        button.Text = enabled and "ON" or "OFF"
+        button.BackgroundColor3 = enabled and Theme.Green or Theme.Red
+
+        if callback then
+            callback(enabled)
         end
     end)
+
+    return function()
+        return enabled
+    end
 end
 
--- CREATE PAGES
-local dashboard = NewPage("Dashboard")
-local sammy = NewPage("Sammy")
-local brainrots = NewPage("Brainrots")
-local server = NewPage("Server Finder")
-local settings = NewPage("Settings")
+-- Dashboard
+local Dashboard = NewPage("Dashboard")
+Label(Dashboard, "NOVA DASHBOARD", 35, Theme.Cyan)
+Card(Dashboard, "Welcome to NOVA", "Steal A Brainrot Loadstring Hub")
+Card(Dashboard, "Executor", "Delta Loadstring Edition")
+Card(Dashboard, "User", Player.Name)
+Card(Dashboard, "Version", "NOVA v3.0 FULL")
+Card(Dashboard, "Status", "GUI loaded successfully")
 
--- DASHBOARD
-AddText(dashboard, "WELCOME TO NOVA", "Your Steal a Brainrot companion hub.")
-AddText(dashboard, "PLAYER", Player.Name)
-AddText(dashboard, "VERSION", "NOVA v2.0.0")
-AddText(dashboard, "STATUS", "UI loaded successfully.")
-AddText(dashboard, "MODULES", "Sammy | Brainrots | Server Finder")
-AddButton(dashboard, "REFRESH INTERFACE", function()
-    print("NOVA interface refreshed")
+-- Sammy
+local Sammy = NewPage("Sammy")
+Label(Sammy, "SAMMY AUTOMATION", 35, Theme.Cyan)
+Card(Sammy, "Automatic Riddle Monitor", "Monitors game chat for riddle-related messages. Does not invent answers.")
+
+local AutoRiddle = false
+local AutoRedeem = false
+
+MakeToggle(Sammy, "AUTO RIDDLE ON/OFF", function(value)
+    AutoRiddle = value
 end)
 
--- SAMMY
-AddText(sammy, "SAMMY AI MODULE", "Riddle and conversation workspace.")
-AddText(sammy, "RIDDLE DATABASE", "Local answer database integration pending.")
-AddText(sammy, "CONVERSATION MEMORY", "Conversation storage integration pending.")
-AddToggle(sammy, "Riddle Assistant", "Enable local assistant interface.")
-AddToggle(sammy, "Conversation Notes", "Enable note-taking interface.")
+MakeToggle(Sammy, "AUTO REDEEM CODE ON/OFF", function(value)
+    AutoRedeem = value
+end)
 
-local answerBox = Create("TextBox", {
-    Size = UDim2.new(1, -8, 0, 42),
-    BackgroundColor3 = Theme.Card,
-    PlaceholderText = "Enter a riddle or question...",
-    PlaceholderColor3 = Theme.Muted,
-    Text = "",
+-- Brainrots
+local Brainrots = NewPage("Brainrots")
+Label(Brainrots, "BRAINROTS", 35, Theme.Cyan)
+Card(Brainrots, "Brainrot Search", "Search interface. No fake value database is included.")
+
+local SearchBox = Create("TextBox", {
+    Size = UDim2.new(1, -5, 0, 42),
+    BackgroundColor3 = Theme.Panel2,
     TextColor3 = Theme.White,
-    Font = Enum.Font.Gotham,
-    TextSize = 12,
-    ClearTextOnFocus = false
-}, sammy)
-
-Corner(answerBox, 9)
-
-AddButton(sammy, "SAVE LOCAL NOTE", function()
-    print("Note entered:", answerBox.Text)
-end)
-
--- BRAINROTS
-AddText(brainrots, "BRAINROT DATABASE", "Search your local reference collection.")
-AddText(brainrots, "COLLECTIONS", "Brainrots | Gear | Limited | Bases")
-
-local searchBox = Create("TextBox", {
-    Size = UDim2.new(1, -8, 0, 42),
-    BackgroundColor3 = Theme.Card,
     PlaceholderText = "Search Brainrot name...",
-    PlaceholderColor3 = Theme.Muted,
+    PlaceholderColor3 = Theme.Gray,
     Text = "",
-    TextColor3 = Theme.White,
     Font = Enum.Font.Gotham,
-    TextSize = 12,
+    TextSize = 14,
     ClearTextOnFocus = false
-}, brainrots)
+}, Brainrots)
+Corner(SearchBox, 8)
 
-Corner(searchBox, 9)
-
-AddButton(brainrots, "SEARCH DATABASE", function()
-    print("Search query:", searchBox.Text)
+local SearchResult = Card(Brainrots, "Search Result", "Enter a name to search your text.")
+SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    SearchResult:FindFirstChildWhichIsA("TextLabel", true).Text =
+        "Search: " .. SearchBox.Text
 end)
 
--- SERVER FINDER
-AddText(server, "SERVER FINDER", "Server discovery interface.")
-AddText(server, "SERVER STATUS", "Waiting for an authorized data source.")
-AddText(server, "SERVER FILTERS", "Configure search preferences.")
-AddToggle(server, "Show Public Servers", "Display available public server data.")
-AddToggle(server, "Show Player Count", "Display player count when available.")
-AddButton(server, "REFRESH SERVER LIST", function()
-    print("Server list requires an authorized source.")
+-- Server Finder
+local ServerFinder = NewPage("Server Finder")
+Label(ServerFinder, "SERVER FINDER", 35, Theme.Cyan)
+Card(ServerFinder, "Server Finder", "A public server list requires a supported server API.")
+Card(ServerFinder, "Current Server", "Job ID: " .. tostring(game.JobId))
+Card(ServerFinder, "Players", #Players:GetPlayers() .. " players in this server")
+Card(ServerFinder, "Notice", "No fabricated server results are shown.")
+
+-- Settings
+local Settings = NewPage("Settings")
+Label(Settings, "SETTINGS", 35, Theme.Cyan)
+
+MakeToggle(Settings, "Compact Mode", function(value)
+    Main.Size = value and UDim2.fromOffset(620, 420)
+        or UDim2.fromOffset(760, 490)
 end)
 
--- SETTINGS
-AddText(settings, "NOVA SETTINGS", "Customize your interface.")
-AddToggle(settings, "Compact Mode", "Interface preference.")
-AddToggle(settings, "Animations", "Enable interface animations.")
-AddButton(settings, "RESET WINDOW POSITION", function()
+MakeToggle(Settings, "Animations", function(value)
+    -- UI animation preference state
+end)
+
+local ResetButton = Create("TextButton", {
+    Size = UDim2.new(1, -5, 0, 45),
+    BackgroundColor3 = Theme.Purple,
+    Text = "RESET WINDOW POSITION",
+    TextColor3 = Theme.White,
+    Font = Enum.Font.GothamBold,
+    TextSize = 13
+}, Settings)
+Corner(ResetButton, 8)
+
+ResetButton.MouseButton1Click:Connect(function()
     Main.Position = UDim2.new(0.5, -380, 0.5, -245)
 end)
 
--- SIDEBAR TABS
-AddTab("Dashboard", "⌂   Dashboard")
-AddTab("Sammy", "✦   Sammy AI")
-AddTab("Brainrots", "◈   Brainrots")
-AddTab("Server Finder", "◎   Server Finder")
-AddTab("Settings", "⚙   Settings")
+-- Tabs
+local TabNames = {
+    "Dashboard",
+    "Sammy",
+    "Brainrots",
+    "Server Finder",
+    "Settings"
+}
 
--- INITIAL PAGE
-Pages.Dashboard.Visible = true
-Buttons.Dashboard.BackgroundColor3 = Theme.Purple
-Buttons.Dashboard.TextColor3 = Theme.White
+local function ShowPage(name)
+    for pageName, page in pairs(Pages) do
+        page.Visible = pageName == name
+    end
 
--- UPDATE SCROLL CANVAS
-for _, page in pairs(Pages) do
-    local layout = page:FindFirstChildOfClass("UIListLayout")
-    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        page.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 10)
-    end)
-    page.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 10)
+    for tabName, button in pairs(TabButtons) do
+        button.BackgroundColor3 = tabName == name
+            and Theme.Purple or Theme.Panel2
+    end
 end
 
-print("STEAL A BRAINROT NOVA v2.0 LOADED")
-'
+for i, name in ipairs(TabNames) do
+    local button = Create("TextButton", {
+        Size = UDim2.new(1, -18, 0, 43),
+        Position = UDim2.fromOffset(9, 12 + (i - 1) * 52),
+        BackgroundColor3 = Theme.Panel2,
+        Text = name,
+        TextColor3 = Theme.White,
+        Font = Enum.Font.GothamBold,
+        TextSize = 13
+    }, Sidebar)
+
+    Corner(button, 8)
+    TabButtons[name] = button
+
+    button.MouseButton1Click:Connect(function()
+        ShowPage(name)
+    end)
+end
+
+ShowPage("Dashboard")
+
+-- Chat monitor
+local function ProcessMessage(message)
+    if typeof(message) ~= "string" then
+        return
+    end
+
+    local lower = string.lower(message)
+
+    if AutoRiddle then
+        if string.find(lower, "riddle", 1, true)
+        or string.find(lower, "question", 1, true)
+        or string.find(lower, "answer", 1, true) then
+            warn("[NOVA SAMMY] Riddle message detected:", message)
+        end
+    end
+
+    if AutoRedeem then
+        if string.find(lower, "redeem", 1, true)
+        or string.find(lower, "code", 1, true)
+        or string.find(lower, "gift", 1, true) then
+            warn("[NOVA SAMMY] Possible code announcement:", message)
+        end
+    end
+end
+
+local ChatConnected = false
+
+pcall(function()
+    TextChatService.MessageReceived:Connect(function(message)
+        if message.Text then
+            ProcessMessage(message.Text)
+        end
+    end)
+    ChatConnected = true
+end)
+
+if not ChatConnected then
+    pcall(function()
+        Player.Chatted:Connect(ProcessMessage)
+        ChatConnected = true
+    end)
+end
+
+print("NOVA v3.0 FULL loaded.")
+print("Chat monitor available:", ChatConnected)
+
